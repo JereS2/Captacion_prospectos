@@ -16,11 +16,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.estudiante.ui.theme.EstudianteTheme
 import com.example.estudiante.view.ActividadActualScreen
+import com.example.estudiante.view.AutorizacionScreen
 import com.example.estudiante.view.DatosPersonalesScreen
 import com.example.estudiante.viewmodel.EstudianteViewModel
 
 // Nombres de las pantallas en un solo lugar: evita errores de tipeo entre navigate() y composable().
 object Rutas {
+    const val AUTORIZACION = "autorizacion"
     const val DATOS_PERSONALES = "datosPersonales"
     const val ACTIVIDAD_ACTUAL = "actividadActual"
 }
@@ -38,17 +40,20 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     NavHost(
                         navController = navController,
-                        startDestination = Rutas.DATOS_PERSONALES,
+                        startDestination = Rutas.AUTORIZACION,
                         modifier = Modifier
                             .padding(innerPadding)
                             .consumeWindowInsets(innerPadding)
                             .imePadding()
                     ) {
+                        composable(Rutas.AUTORIZACION) {
+                            AutorizacionScreen(navController, estudianteViewModel)
+                        }
                         composable(Rutas.DATOS_PERSONALES) {
                             DatosPersonalesScreen(navController, estudianteViewModel)
                         }
                         composable(Rutas.ACTIVIDAD_ACTUAL) {
-                            ActividadActualScreen()
+                            ActividadActualScreen(navController, estudianteViewModel)
                         }
                     }
                 }

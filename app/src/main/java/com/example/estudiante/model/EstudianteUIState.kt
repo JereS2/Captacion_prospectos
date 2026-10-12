@@ -1,14 +1,25 @@
 package com.example.estudiante.model
 
 data class EstudianteUIState(
-    val autorizo : Boolean = false, //Ley 21.719
+    //Autorización
+    val autorizo : Boolean = false,
+
+    //Datos personales
     val rut : String = "",
     val nombre : String = "",
     val apellidos : String = "",
-    val fechaNacimiento : String = "", //Mejor un tipo Date?
+    val fechaNacimiento : Long? = null,
     val genero : String = "",
     val comuna : String = "",
     val celular : String = "",
     val email : String = "",
+
+    // Actividad Actual
+    val actividadActual : String = "", //"4° Medio, Egresado Enseñanza Media, Otra
+    val otraActividad : String = "",
+    val establecimiento : String = "",
+    val comunaEstablecimiento : String = "",
+    val jornada : String = "", //Diurna, Vespertina
+
     val errores : EstudianteErrores = EstudianteErrores()
 )
