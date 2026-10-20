@@ -52,6 +52,9 @@ fun ActividadActualScreen(
                     Text(text = opcion)
                 }
             }
+            estado.errores.actividadActual?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
         }
 
         if (estado.actividadActual == "Otra") {
@@ -59,6 +62,7 @@ fun ActividadActualScreen(
                 value = estado.otraActividad,
                 onValueChange = viewModel::onOtraActividadChange,
                 label = { Text("Especifique otra actividad") },
+                isError = estado.errores.actividadActual != null,
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp)
             )
         }
@@ -67,6 +71,8 @@ fun ActividadActualScreen(
             value = estado.establecimiento,
             onValueChange = viewModel::onEstablecimientoChange,
             label = { Text("Establecimiento") },
+            isError = estado.errores.establecimiento != null,
+            supportingText = { estado.errores.establecimiento?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -74,6 +80,8 @@ fun ActividadActualScreen(
             value = estado.comunaEstablecimiento,
             onValueChange = viewModel::onComunaEstablecimientoChange,
             label = { Text("Comuna de tu establecimiento") },
+            isError = estado.errores.comunaEstablecimiento != null,
+            supportingText = { estado.errores.comunaEstablecimiento?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -95,6 +103,9 @@ fun ActividadActualScreen(
                     Text(text = jornada, modifier = Modifier.padding(end = 8.dp))
                 }
             }
+            estado.errores.jornada?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
         }
 
         Spacer(modifier = Modifier.weight(1f))
@@ -107,8 +118,9 @@ fun ActividadActualScreen(
                 Text("Atrás")
             }
             Button(onClick = {
-                // Aquí podrías validar esta pantalla y avanzar a "Sedes de Interés"
-                // navController.navigate(Rutas.SEDES_INTERES)
+                if (viewModel.validarActividadActual()) {
+                    // navController.navigate(Rutas.SEDES_INTERES)
+                }
             }) {
                 Text("Continuar")
             }

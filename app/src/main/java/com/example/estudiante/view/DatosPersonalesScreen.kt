@@ -3,6 +3,7 @@ package com.example.estudiante.view
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -12,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.estudiante.Rutas
@@ -44,7 +46,10 @@ fun DatosPersonalesScreen(
         calendario.get(Calendar.YEAR),
         calendario.get(Calendar.MONTH),
         calendario.get(Calendar.DAY_OF_MONTH)
-    )
+    ).apply {
+        // No deja elegir fechas posteriores a hoy en el calendario
+        datePicker.maxDate = System.currentTimeMillis()
+    }
 
     // Formateador para mostrar la fecha visualmente en el campo de texto
     val formatoVisual = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
@@ -68,6 +73,9 @@ fun DatosPersonalesScreen(
             value = estado.rut,
             onValueChange = viewModel::onRutChange,
             label = { Text("Rut") },
+            // Teclado normal porque el RUT puede terminar en K
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+            singleLine = true,
             isError = estado.errores.rut != null,
             supportingText = { estado.errores.rut?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth()
@@ -151,6 +159,9 @@ fun DatosPersonalesScreen(
             value = estado.celular,
             onValueChange = viewModel::onCelularChange,
             label = { Text("Celular") },
+            // Muestra el teclado numérico
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+            singleLine = true,
             isError = estado.errores.celular != null,
             supportingText = { estado.errores.celular?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth()
@@ -161,6 +172,9 @@ fun DatosPersonalesScreen(
             value = estado.email,
             onValueChange = viewModel::onEmailChange,
             label = { Text("E-mail") },
+            // Muestra el teclado con @
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            singleLine = true,
             isError = estado.errores.email != null,
             supportingText = { estado.errores.email?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth()
