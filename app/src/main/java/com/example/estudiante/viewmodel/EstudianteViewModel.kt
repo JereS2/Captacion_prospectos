@@ -230,6 +230,11 @@ class EstudianteViewModel : ViewModel() {
         return listOfNotNull(errores.nivelInteres, errores.afirmacion).isEmpty()
     }
 
+    // Deja todo el formulario vacío para el siguiente interesado
+    fun reiniciarFormulario() {
+        _estado.value = EstudianteUIState()
+    }
+
     // ---------- Funciones de ayuda ----------
 
     // Deja solo letras (incluye tildes y ñ) y espacios

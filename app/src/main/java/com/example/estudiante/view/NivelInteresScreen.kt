@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.estudiante.Rutas
 import com.example.estudiante.model.CatalogoAfirmaciones
 import com.example.estudiante.viewmodel.EstudianteViewModel
 
@@ -93,7 +94,9 @@ fun NivelInteresScreen(
             }
             Button(onClick = {
                 if (viewModel.validarInteres()) {
-
+                    navController.navigate(Rutas.FINAL) {
+                        popUpTo(Rutas.AUTORIZACION) { inclusive = true }   // borra el historial
+                    }
                 }
             }) {
                 Text("Finalizar")

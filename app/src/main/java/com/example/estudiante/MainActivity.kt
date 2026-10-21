@@ -19,6 +19,7 @@ import com.example.estudiante.view.ActividadActualScreen
 import com.example.estudiante.view.AutorizacionScreen
 import com.example.estudiante.view.CarrerasInteresScreen
 import com.example.estudiante.view.DatosPersonalesScreen
+import com.example.estudiante.view.FinalizarScreen
 import com.example.estudiante.view.SedesInteresScreen
 import com.example.estudiante.viewmodel.EstudianteViewModel
 import com.example.estudiante.view.NivelInteresScreen
@@ -31,6 +32,8 @@ object Rutas {
     const val SEDES_INTERES = "sedesInteres"
     const val CARRERAS_INTERES = "carrerasInteres"
     const val NIVEL_INTERES = "nivelInteres"
+
+    const val FINAL = "final"
 }
 
 class MainActivity : ComponentActivity() {
@@ -67,7 +70,8 @@ class MainActivity : ComponentActivity() {
                         }
                         composable(Rutas.NIVEL_INTERES) { NivelInteresScreen(navController, estudianteViewModel)
                         }
-
+                        composable(Rutas.FINAL) { FinalizarScreen(navController, estudianteViewModel)
+                        }
                     }
                 }
             }
