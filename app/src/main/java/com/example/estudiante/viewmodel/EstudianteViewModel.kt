@@ -1,11 +1,13 @@
 package com.example.estudiante.viewmodel
 
 import androidx.lifecycle.ViewModel
+import com.example.estudiante.model.CatalogoCarreras
 import com.example.estudiante.model.EstudianteUIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import java.util.Calendar
+import java.util.Collections
 
 class EstudianteViewModel : ViewModel() {
     private val _estado = MutableStateFlow(EstudianteUIState())
@@ -95,6 +97,46 @@ class EstudianteViewModel : ViewModel() {
         _estado.update { it.copy(jornada = valor, errores = it.errores.copy(jornada = null)) }
     }
 
+    //Sedes de interés
+    fun onSedeChange(sede: String) {
+        _estado.update { actual ->
+            val nuevas = if (sede in actual.sedes) actual.sedes - sede else actual.sedes + sede
+            actual.copy(sedes = nuevas, errores = actual.errores.copy(sedes = null))
+        }
+    }
+
+    //Carreras de interés
+    fun onCarreraToggle(id: String) {
+        _estado.update { actual ->
+            val nuevas = when {
+                id in actual.carreras -> actual.carreras - id
+                actual.carreras.size < CatalogoCarreras.MAXIMO -> actual.carreras + id
+                else -> actual.carreras
+            }
+            actual.copy(carreras = nuevas, errores = actual.errores.copy(carreras = null))
+        }
+    }
+
+    fun onCarreraMover(id: String, desplazamiento: Int) {
+        _estado.update { actual ->
+            val lista = actual.carreras.toMutableList()
+            val i = lista.indexOf(id)
+            val j = i + desplazamiento
+            if (i == -1 || j !in lista.indices) return@update actual
+            Collections.swap(lista, i, j)
+            actual.copy(carreras = lista)
+        }
+    }
+
+    //Nivel de interés y afirmación
+    fun onNivelInteresChange(valor: String) {
+        _estado.update { it.copy(nivelInteres = valor, errores = it.errores.copy(nivelInteres = null)) }
+    }
+
+    fun onAfirmacionChange(valor: Int) {
+        _estado.update { it.copy(afirmacion = valor, errores = it.errores.copy(afirmacion = null)) }
+    }
+
     // Se llama al presionar "Continuar" en Datos Personales.
     // Revisa cada campo y, si algo está mal, guarda el mensaje que se mostrará bajo el campo.
     // Devuelve true solo si todo está correcto.
@@ -163,6 +205,29 @@ class EstudianteViewModel : ViewModel() {
             errores.actividadActual, errores.establecimiento,
             errores.comunaEstablecimiento, errores.jornada
         ).isEmpty()
+    }
+
+    fun validarSedes(): Boolean {
+        val error = if (_estado.value.sedes.isEmpty()) "DEBE ELEGIR AL MENOS UNA SEDE" else null
+        _estado.update { it.copy(errores = it.errores.copy(sedes = error)) }
+        return error == null
+    }
+
+    fun validarCarreras(): Boolean {
+        val error = if (_estado.value.carreras.isEmpty()) "DEBE ELEGIR AL MENOS UNA CARRERA" else null
+        _estado.update { it.copy(errores = it.errores.copy(carreras = error)) }
+        return error == null
+    }
+
+    fun validarInteres(): Boolean {
+        val e = _estado.value
+        val errores = e.errores.copy(
+            nivelInteres = if (e.nivelInteres.isBlank()) "DEBE SELECCIONAR UN NIVEL DE INTERÉS" else null,
+            afirmacion = if (e.afirmacion == null) "DEBE SELECCIONAR UNA AFIRMACIÓN" else null
+        )
+        _estado.update { it.copy(errores = errores) }
+
+        return listOfNotNull(errores.nivelInteres, errores.afirmacion).isEmpty()
     }
 
     // ---------- Funciones de ayuda ----------

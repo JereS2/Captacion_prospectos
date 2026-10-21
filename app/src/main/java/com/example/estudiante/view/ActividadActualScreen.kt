@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.estudiante.Rutas
 import com.example.estudiante.viewmodel.EstudianteViewModel
 
 @Composable
@@ -119,7 +120,7 @@ fun ActividadActualScreen(
             }
             Button(onClick = {
                 if (viewModel.validarActividadActual()) {
-                    // navController.navigate(Rutas.SEDES_INTERES)
+                    navController.navigate(Rutas.SEDES_INTERES)
                 }
             }) {
                 Text("Continuar")

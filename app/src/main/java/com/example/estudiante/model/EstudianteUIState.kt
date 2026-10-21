@@ -21,5 +21,15 @@ data class EstudianteUIState(
     val comunaEstablecimiento : String = "",
     val jornada : String = "", //Diurna, Vespertina
 
+    //Sedes de interés
+    val sedes : Set<String> = emptySet(),
+
+    //Carreras de interés
+    val carreras : List<String> = emptyList(),
+
+    //Nivel de interés
+    val nivelInteres : String = "",     // Alto, Medio, Bajo
+    val afirmacion : Int? = null,       // 1 a 4
+
     val errores : EstudianteErrores = EstudianteErrores()
 )

@@ -18,5 +18,15 @@ data class EstudianteErrores(
     val actividadActual: String? = null,
     val establecimiento: String? = null,
     val comunaEstablecimiento: String? = null,
-    val jornada: String? = null
+    val jornada: String? = null,
+
+    //Sedes de interés
+    val sedes: String? = null,
+
+    //Carreras de interés
+    val carreras: String? = null,
+
+    //Nivel de interés y afirmación
+    val nivelInteres: String? = null,
+    val afirmacion: String? = null
 )

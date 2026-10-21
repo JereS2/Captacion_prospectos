@@ -17,14 +17,20 @@ import androidx.navigation.compose.rememberNavController
 import com.example.estudiante.ui.theme.EstudianteTheme
 import com.example.estudiante.view.ActividadActualScreen
 import com.example.estudiante.view.AutorizacionScreen
+import com.example.estudiante.view.CarrerasInteresScreen
 import com.example.estudiante.view.DatosPersonalesScreen
+import com.example.estudiante.view.SedesInteresScreen
 import com.example.estudiante.viewmodel.EstudianteViewModel
+import com.example.estudiante.view.NivelInteresScreen
 
 // Nombres de las pantallas en un solo lugar: evita errores de tipeo entre navigate() y composable().
 object Rutas {
     const val AUTORIZACION = "autorizacion"
     const val DATOS_PERSONALES = "datosPersonales"
     const val ACTIVIDAD_ACTUAL = "actividadActual"
+    const val SEDES_INTERES = "sedesInteres"
+    const val CARRERAS_INTERES = "carrerasInteres"
+    const val NIVEL_INTERES = "nivelInteres"
 }
 
 class MainActivity : ComponentActivity() {
@@ -55,6 +61,13 @@ class MainActivity : ComponentActivity() {
                         composable(Rutas.ACTIVIDAD_ACTUAL) {
                             ActividadActualScreen(navController, estudianteViewModel)
                         }
+                        composable(Rutas.SEDES_INTERES) { SedesInteresScreen(navController, estudianteViewModel)
+                        }
+                        composable(Rutas.CARRERAS_INTERES) { CarrerasInteresScreen(navController, estudianteViewModel)
+                        }
+                        composable(Rutas.NIVEL_INTERES) { NivelInteresScreen(navController, estudianteViewModel)
+                        }
+
                     }
                 }
             }
