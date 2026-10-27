@@ -83,6 +83,10 @@ fun NivelInteresScreen(
             }
         }
 
+        estado.errores.guardado?.let {
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -93,9 +97,9 @@ fun NivelInteresScreen(
                 Text("Atrás")
             }
             Button(onClick = {
-                if (viewModel.validarInteres()) {
+                viewModel.finalizarRegistro {
                     navController.navigate(Rutas.FINAL) {
-                        popUpTo(Rutas.AUTORIZACION) { inclusive = true }   // borra el historial
+                        popUpTo(Rutas.AUTORIZACION) { inclusive = true }
                     }
                 }
             }) {

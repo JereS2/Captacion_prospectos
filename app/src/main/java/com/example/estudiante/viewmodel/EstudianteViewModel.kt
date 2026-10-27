@@ -1,15 +1,19 @@
 package com.example.estudiante.viewmodel
 
+import android.database.sqlite.SQLiteException
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.estudiante.model.CatalogoCarreras
-import com.example.estudiante.model.EstudianteUIState
+import com.example.estudiante.repository.EstudianteRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.util.Calendar
 import java.util.Collections
+import com.example.estudiante.model.Estudiante
 
-class EstudianteViewModel : ViewModel() {
+class EstudianteViewModel(private val repository: EstudianteRepository) : ViewModel() {
     private val _estado = MutableStateFlow(EstudianteUIState())
     val estado : StateFlow<EstudianteUIState> = _estado
 
@@ -279,4 +283,52 @@ class EstudianteViewModel : ViewModel() {
         }
         return edad
     }
+
+    private var guardando = false
+
+    fun finalizarRegistro(onGuardado: () -> Unit) {
+        if (guardando || !validarInteres()) return
+        guardando = true
+        val actual = _estado.value
+
+        viewModelScope.launch {
+            val exito = try {
+                repository.insertar(construirEstudiante(actual))
+                true
+            } catch (e: SQLiteException) {
+                false
+            }
+            guardando = false
+
+            if (exito) {
+                _estado.update { it.copy(errores = it.errores.copy(guardado = null)) }
+                onGuardado()
+            } else {
+                _estado.update {
+                    it.copy(errores = it.errores.copy(guardado = "NO SE PUDO GUARDAR. INTENTA DE NUEVO"))
+                }
+            }
+        }
+    }
+
+    private fun construirEstudiante(e: EstudianteUIState) = Estudiante(
+        autorizo = e.autorizo,
+        rut = e.rut,
+        nombre = e.nombre,
+        apellidos = e.apellidos,
+        fechaNacimiento = requireNotNull(e.fechaNacimiento),
+        genero = e.genero,
+        comuna = e.comuna,
+        celular = e.celular,
+        email = e.email,
+        actividadActual = e.actividadActual,
+        otraActividad = e.otraActividad,
+        establecimiento = e.establecimiento,
+        comunaEstablecimiento = e.comunaEstablecimiento,
+        jornada = e.jornada,
+        sedes = e.sedes.toList(),
+        carreras = e.carreras,
+        nivelInteres = e.nivelInteres,
+        afirmacion = requireNotNull(e.afirmacion)
+    )
 }

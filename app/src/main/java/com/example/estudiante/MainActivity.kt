@@ -9,11 +9,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.estudiante.model.AppDatabase
+import com.example.estudiante.repository.EstudianteRepository
 import com.example.estudiante.ui.theme.EstudianteTheme
 import com.example.estudiante.view.ActividadActualScreen
 import com.example.estudiante.view.AutorizacionScreen
@@ -43,8 +49,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             EstudianteTheme {
                 val navController = rememberNavController()
-                // Un solo ViewModel para todo el formulario: los datos se conservan entre pantallas.
-                val estudianteViewModel: EstudianteViewModel = viewModel()
+                val context = LocalContext.current
+                val repository = remember { EstudianteRepository(AppDatabase.getDatabase(context).estudianteDao()) }
+                val estudianteViewModel: EstudianteViewModel = viewModel(
+                    factory = viewModelFactory { initializer { EstudianteViewModel(repository) } }
+                )
 
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     NavHost(

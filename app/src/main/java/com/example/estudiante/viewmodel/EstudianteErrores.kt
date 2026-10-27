@@ -1,4 +1,4 @@
-package com.example.estudiante.model
+package com.example.estudiante.viewmodel
 
 data class EstudianteErrores(
     //Autorización
@@ -28,5 +28,8 @@ data class EstudianteErrores(
 
     //Nivel de interés y afirmación
     val nivelInteres: String? = null,
-    val afirmacion: String? = null
+    val afirmacion: String? = null,
+
+    //Guardado
+    val guardado: String? = null
 )

@@ -1,4 +1,4 @@
-package com.example.estudiante.model
+package com.example.estudiante.viewmodel
 
 data class EstudianteUIState(
     //Autorización
