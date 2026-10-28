@@ -1,17 +1,26 @@
 package com.example.estudiante.view
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Button
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.estudiante.Rutas
@@ -26,43 +35,81 @@ fun AutorizacionScreen(
 
     val uriHandler = LocalUriHandler.current
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            "Los datos e información que nos compartes se mantendrán bajo reserva conforme a lo estipulado en la Ley N°19.628, resguardando la confidencialidad, siendo utilizados por Duoc UC solo para efectos de mantener contacto.",
-            Modifier.padding(bottom = 16.dp),
-            style = MaterialTheme.typography.bodyLarge
-        )
-        Text(
-            "Para más información visita www.duoc.cl/consentimiento-informado",
-            Modifier
-                .padding(bottom = 24.dp)
-                .clickable{uriHandler.openUri("https://www.duoc.cl/consentimiento-informado")},
-            color = MaterialTheme.colorScheme.primary
-        )
-
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(bottom = 32.dp)
-        ) {
-            Checkbox(
-                checked = estado.autorizo,
-                onCheckedChange = viewModel::onAutorizoChange
+    PantallaFormulario(
+        paso = 1,
+        titulo = "¡Hola!",
+        subtitulo = "Antes de comenzar, necesitamos tu autorización para usar tus datos.",
+        barraInferior = {
+            BotonContinuar(
+                alContinuar = { navController.navigate(Rutas.DATOS_PERSONALES) },
+                modifier = Modifier.fillMaxWidth(),
+                habilitado = estado.autorizo // El botón solo se activa si marca la casilla
             )
-            Spacer(Modifier.width(8.dp))
-            Text("Sí, autorizo", style = MaterialTheme.typography.titleMedium)
+        }
+    ) {
+        SeccionTarjeta(titulo = "Protección de tus datos", icono = Icons.Outlined.Shield) {
+            Text(
+                "Los datos e información que nos compartes se mantendrán bajo reserva conforme a lo estipulado en la Ley N°19.628, resguardando la confidencialidad, siendo utilizados por Duoc UC solo para efectos de mantener contacto.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable { uriHandler.openUri("https://www.duoc.cl/consentimiento-informado") }
+                    .padding(vertical = 6.dp)
+            ) {
+                Text(
+                    "Más información en duoc.cl/consentimiento-informado",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                Spacer(Modifier.width(6.dp))
+                Icon(
+                    Icons.AutoMirrored.Filled.OpenInNew,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
         }
 
-        Button(
-            onClick = { navController.navigate(Rutas.DATOS_PERSONALES) },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = estado.autorizo // El botón solo se activa si marca la casilla
+        // Toda la tarjeta es tocable, no solo la casilla
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = if (estado.autorizo) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surface,
+            border = BorderStroke(
+                if (estado.autorizo) 2.dp else 1.dp,
+                if (estado.autorizo) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outlineVariant
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .toggleable(
+                    value = estado.autorizo,
+                    onValueChange = viewModel::onAutorizoChange,
+                    role = Role.Checkbox
+                )
         ) {
-            Text("Continuar")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(12.dp)
+            ) {
+                Checkbox(checked = estado.autorizo, onCheckedChange = null, modifier = Modifier.padding(8.dp))
+                Spacer(Modifier.width(8.dp))
+                Column {
+                    Text("Sí, autorizo", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Acepto el uso de mis datos para fines de contacto.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
     }
 }

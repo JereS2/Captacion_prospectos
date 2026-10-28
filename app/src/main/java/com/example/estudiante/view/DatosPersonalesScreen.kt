@@ -1,18 +1,21 @@
 package com.example.estudiante.view
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.outlined.AlternateEmail
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Cake
+import androidx.compose.material.icons.outlined.ContactPhone
+import androidx.compose.material.icons.outlined.DateRange
+import androidx.compose.material.icons.outlined.Face
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.PhoneIphone
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -59,143 +62,97 @@ fun DatosPersonalesScreen(
         ""
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        Arrangement.spacedBy(12.dp)
-    ) {
-        Text("DATOS PERSONALES", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-
-        // RUT
-        OutlinedTextField(
-            value = estado.rut,
-            onValueChange = viewModel::onRutChange,
-            label = { Text("Rut") },
-            // Teclado normal porque el RUT puede terminar en K
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-            singleLine = true,
-            isError = estado.errores.rut != null,
-            supportingText = { estado.errores.rut?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        // NOMBRE
-        OutlinedTextField(
-            value = estado.nombre,
-            onValueChange = viewModel::onNombreChange,
-            label = { Text("Nombre") },
-            isError = estado.errores.nombre != null,
-            supportingText = { estado.errores.nombre?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        // APELLIDOS
-        OutlinedTextField(
-            value = estado.apellidos,
-            onValueChange = viewModel::onApellidosChange,
-            label = { Text("Apellidos") },
-            isError = estado.errores.apellidos != null,
-            supportingText = { estado.errores.apellidos?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        // FECHA NACIMIENTO
-        Box(modifier = Modifier.fillMaxWidth()) {
-            OutlinedTextField(
-                value = textoFechaVisual,
-                onValueChange = { },
-                label = { Text("Fecha de nacimiento") },
-                readOnly = true,
-                trailingIcon = {
-                    Icon(Icons.Default.DateRange, contentDescription = "Seleccionar fecha")
-                },
-                isError = estado.errores.fechaNacimiento != null,
-                supportingText = { estado.errores.fechaNacimiento?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
-                modifier = Modifier.fillMaxWidth()
-            )
-            // Capa invisible para capturar el clic sin abrir el teclado
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .clickable { datePickerDialog.show() }
-            )
-        }
-
-        // GÉNERO
-        Text("Género", style = MaterialTheme.typography.bodyLarge)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly
-        ) {
-            val opcionesGenero = listOf("Femenino", "Masculino", "No indica")
-            opcionesGenero.forEach { opcion ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(
-                        selected = (estado.genero == opcion),
-                        onClick = { viewModel.onGeneroChange(opcion) }
-                    )
-                    Text(text = opcion, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
-        estado.errores.genero?.let {
-            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 16.dp))
-        }
-
-        // COMUNA
-        OutlinedTextField(
-            value = estado.comuna,
-            onValueChange = viewModel::onComunaChange,
-            label = { Text("Comuna donde vives") },
-            isError = estado.errores.comuna != null,
-            supportingText = { estado.errores.comuna?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        // CELULAR
-        OutlinedTextField(
-            value = estado.celular,
-            onValueChange = viewModel::onCelularChange,
-            label = { Text("Celular") },
-            // Muestra el teclado numérico
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-            singleLine = true,
-            isError = estado.errores.celular != null,
-            supportingText = { estado.errores.celular?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        // EMAIL
-        OutlinedTextField(
-            value = estado.email,
-            onValueChange = viewModel::onEmailChange,
-            label = { Text("E-mail") },
-            // Muestra el teclado con @
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-            singleLine = true,
-            isError = estado.errores.email != null,
-            supportingText = { estado.errores.email?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Button(onClick = { navController.popBackStack() }) {
-                Text("Atrás")
-            }
-            Button(
-                onClick = {
+    PantallaFormulario(
+        paso = 2,
+        titulo = "Datos personales",
+        subtitulo = "Cuéntanos un poco sobre ti.",
+        barraInferior = {
+            BotonesNavegacion(
+                alVolver = { navController.popBackStack() },
+                alContinuar = {
                     if (viewModel.validarDatosPersonales()) {
                         navController.navigate(Rutas.ACTIVIDAD_ACTUAL)
                     }
                 }
-            ) {
-                Text("Continuar")
-            }
+            )
         }
+    ) {
+        SeccionTarjeta(titulo = "Identificación", icono = Icons.Outlined.Person) {
+            // RUT: teclado normal porque puede terminar en K
+            CampoTexto(
+                valor = estado.rut,
+                alCambiar = viewModel::onRutChange,
+                etiqueta = "Rut (ej: 12345678-9)",
+                icono = Icons.Outlined.Badge,
+                error = estado.errores.rut
+            )
+
+            CampoTexto(
+                valor = estado.nombre,
+                alCambiar = viewModel::onNombreChange,
+                etiqueta = "Nombre",
+                icono = Icons.Outlined.PersonOutline,
+                error = estado.errores.nombre
+            )
+
+            CampoTexto(
+                valor = estado.apellidos,
+                alCambiar = viewModel::onApellidosChange,
+                etiqueta = "Apellidos",
+                icono = Icons.Outlined.PersonOutline,
+                error = estado.errores.apellidos
+            )
+
+            CampoTexto(
+                valor = textoFechaVisual,
+                alCambiar = { },
+                etiqueta = "Fecha de nacimiento",
+                icono = Icons.Outlined.Cake,
+                error = estado.errores.fechaNacimiento,
+                iconoFinal = Icons.Outlined.DateRange,
+                alHacerClic = { datePickerDialog.show() }
+            )
+        }
+
+        SeccionTarjeta(titulo = "Género", icono = Icons.Outlined.Face) {
+            OpcionesEnFila(
+                opciones = listOf("Femenino", "Masculino", "No indica"),
+                seleccionada = estado.genero,
+                alSeleccionar = viewModel::onGeneroChange,
+                error = estado.errores.genero
+            )
+        }
+
+        SeccionTarjeta(titulo = "Contacto", icono = Icons.Outlined.ContactPhone) {
+            CampoTexto(
+                valor = estado.comuna,
+                alCambiar = viewModel::onComunaChange,
+                etiqueta = "Comuna donde vives",
+                icono = Icons.Outlined.Home,
+                error = estado.errores.comuna
+            )
+
+            // Muestra el teclado numérico
+            CampoTexto(
+                valor = estado.celular,
+                alCambiar = viewModel::onCelularChange,
+                etiqueta = "Celular (ej: 912345678)",
+                icono = Icons.Outlined.PhoneIphone,
+                error = estado.errores.celular,
+                tipoTeclado = KeyboardType.Phone
+            )
+
+            // Muestra el teclado con @
+            CampoTexto(
+                valor = estado.email,
+                alCambiar = viewModel::onEmailChange,
+                etiqueta = "E-mail",
+                icono = Icons.Outlined.AlternateEmail,
+                error = estado.errores.email,
+                tipoTeclado = KeyboardType.Email
+            )
+        }
+
+        Spacer(Modifier.height(4.dp))
     }
 }
