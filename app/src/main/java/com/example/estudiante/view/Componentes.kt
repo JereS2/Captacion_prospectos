@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,12 +16,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -34,6 +32,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -62,12 +61,14 @@ import com.example.estudiante.ui.theme.EncabezadoInicio
 const val TOTAL_PASOS = 6
 
 // Estructura común de todas las pantallas: encabezado, contenido con scroll y botones abajo.
+// Con desplazable = false el contenido no tiene scroll ni márgenes propios (para usar un LazyColumn).
 @Composable
 fun PantallaFormulario(
     paso: Int,
     titulo: String,
     subtitulo: String,
     barraInferior: @Composable () -> Unit,
+    desplazable: Boolean = true,
     contenido: @Composable ColumnScope.() -> Unit
 ) {
     Column(
@@ -77,14 +78,18 @@ fun PantallaFormulario(
             .imePadding()
     ) {
         Encabezado(paso, titulo, subtitulo)
-        Column(
-            Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            content = contenido
-        )
+        if (desplazable) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                content = contenido
+            )
+        } else {
+            Column(Modifier.weight(1f), content = contenido)
+        }
         Surface(
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 8.dp
@@ -96,32 +101,6 @@ fun PantallaFormulario(
             ) {
                 barraInferior()
             }
-        }
-    }
-}
-
-// Para pantallas que aún no usan PantallaFormulario: deja espacio para las barras del sistema y el teclado.
-// La franja azul bajo la barra de estado mantiene legibles sus íconos claros.
-@Composable
-fun ConMargenesSistema(contenido: @Composable () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .windowInsetsTopHeight(WindowInsets.statusBars)
-                .background(EncabezadoInicio)
-        )
-        Box(
-            Modifier
-                .weight(1f)
-                .imePadding()
-                .navigationBarsPadding()
-        ) {
-            contenido()
         }
     }
 }
@@ -303,6 +282,54 @@ fun OpcionesSeleccion(
     }
 }
 
+// Casilla tipo tarjeta para selección múltiple (ej: sedes, carreras).
+// "extra" permite agregar algo al final de la fila, como la prioridad.
+@Composable
+fun OpcionCasilla(
+    texto: String,
+    marcada: Boolean,
+    alCambiar: () -> Unit,
+    habilitada: Boolean = true,
+    extra: @Composable (() -> Unit)? = null
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = if (marcada) MaterialTheme.colorScheme.primaryContainer
+            else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            if (marcada) 2.dp else 1.dp,
+            if (marcada) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.outlineVariant
+        ),
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(
+                value = marcada,
+                enabled = habilitada,
+                onValueChange = { alCambiar() },
+                role = Role.Checkbox
+            )
+    ) {
+        Row(
+            Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Checkbox(checked = marcada, onCheckedChange = null, enabled = habilitada, modifier = Modifier.padding(8.dp))
+            Text(
+                texto,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (marcada) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (habilitada) MaterialTheme.colorScheme.onSurface
+                    else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = 8.dp)
+            )
+            extra?.invoke()
+        }
+    }
+}
+
 // Opciones cortas en una sola fila (ej: género)
 @Composable
 fun OpcionesEnFila(
@@ -369,7 +396,9 @@ fun MensajeError(texto: String) {
 @Composable
 fun BotonesNavegacion(
     alVolver: () -> Unit,
-    alContinuar: () -> Unit
+    alContinuar: () -> Unit,
+    textoContinuar: String = "Continuar",
+    iconoContinuar: ImageVector = Icons.AutoMirrored.Filled.ArrowForward
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedButton(
@@ -383,7 +412,7 @@ fun BotonesNavegacion(
             Spacer(Modifier.width(8.dp))
             Text("Atrás")
         }
-        BotonContinuar(alContinuar, Modifier.weight(1.4f))
+        BotonContinuar(alContinuar, Modifier.weight(1.4f), texto = textoContinuar, icono = iconoContinuar)
     }
 }
 
@@ -391,7 +420,9 @@ fun BotonesNavegacion(
 fun BotonContinuar(
     alContinuar: () -> Unit,
     modifier: Modifier = Modifier,
-    habilitado: Boolean = true
+    habilitado: Boolean = true,
+    texto: String = "Continuar",
+    icono: ImageVector = Icons.AutoMirrored.Filled.ArrowForward
 ) {
     Button(
         onClick = alContinuar,
@@ -400,8 +431,8 @@ fun BotonContinuar(
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
         modifier = modifier.height(52.dp)
     ) {
-        Text("Continuar")
+        Text(texto)
         Spacer(Modifier.width(8.dp))
-        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(18.dp))
+        Icon(icono, contentDescription = null, modifier = Modifier.size(18.dp))
     }
 }

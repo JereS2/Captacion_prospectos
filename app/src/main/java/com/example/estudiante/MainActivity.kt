@@ -20,7 +20,6 @@ import com.example.estudiante.ui.theme.EstudianteTheme
 import com.example.estudiante.view.ActividadActualScreen
 import com.example.estudiante.view.AutorizacionScreen
 import com.example.estudiante.view.CarrerasInteresScreen
-import com.example.estudiante.view.ConMargenesSistema
 import com.example.estudiante.view.DatosPersonalesScreen
 import com.example.estudiante.view.FinalizarScreen
 import com.example.estudiante.view.SedesInteresScreen
@@ -53,8 +52,7 @@ class MainActivity : ComponentActivity() {
                     factory = viewModelFactory { initializer { EstudianteViewModel(repository) } }
                 )
 
-                // Cada pantalla maneja sus márgenes (barra de estado, navegación y teclado):
-                // las primeras en PantallaFormulario y el resto dentro de ConMargenesSistema.
+                // Cada pantalla maneja sus márgenes (barra de estado, navegación y teclado) en PantallaFormulario
                 NavHost(
                     navController = navController,
                     startDestination = Rutas.AUTORIZACION
@@ -69,16 +67,16 @@ class MainActivity : ComponentActivity() {
                         ActividadActualScreen(navController, estudianteViewModel)
                     }
                     composable(Rutas.SEDES_INTERES) {
-                        ConMargenesSistema { SedesInteresScreen(navController, estudianteViewModel) }
+                        SedesInteresScreen(navController, estudianteViewModel)
                     }
                     composable(Rutas.CARRERAS_INTERES) {
-                        ConMargenesSistema { CarrerasInteresScreen(navController, estudianteViewModel) }
+                        CarrerasInteresScreen(navController, estudianteViewModel)
                     }
                     composable(Rutas.NIVEL_INTERES) {
-                        ConMargenesSistema { NivelInteresScreen(navController, estudianteViewModel) }
+                        NivelInteresScreen(navController, estudianteViewModel)
                     }
                     composable(Rutas.FINAL) {
-                        ConMargenesSistema { FinalizarScreen(navController, estudianteViewModel) }
+                        FinalizarScreen(navController, estudianteViewModel)
                     }
                 }
             }

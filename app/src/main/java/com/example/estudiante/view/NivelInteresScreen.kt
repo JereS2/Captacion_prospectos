@@ -1,31 +1,12 @@
 package com.example.estudiante.view
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.EmojiPeople
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.estudiante.Rutas
 import com.example.estudiante.model.CatalogoAfirmaciones
@@ -37,102 +18,46 @@ fun NivelInteresScreen(
     viewModel: EstudianteViewModel
 ) {
     val estado by viewModel.estado.collectAsState()
+    val afirmaciones = CatalogoAfirmaciones.textos
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        Arrangement.spacedBy(12.dp)
-    ) {
-        // ---------- Nivel de interés ----------
-        Text("NIVEL DE INTERÉS", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text("Marca tu nivel de interés por estudiar en Duoc UC", fontWeight = FontWeight.SemiBold)
-
-        val opcionesNivel = listOf("Alto", "Medio", "Bajo")
-        Column(Modifier.selectableGroup()) {
-            opcionesNivel.forEach { nivel ->
-                OpcionRadio(
-                    texto = nivel,
-                    seleccionada = estado.nivelInteres == nivel,
-                    onClick = { viewModel.onNivelInteresChange(nivel) }
-                )
-            }
-            estado.errores.nivelInteres?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            }
-        }
-
-        Spacer(Modifier.height(8.dp))
-
-        // ---------- Afirmaciones ----------
-        Text("¿Con cuál te sientes más identificado?", fontWeight = FontWeight.SemiBold)
-        Text("De las siguientes afirmaciones, elige una.", style = MaterialTheme.typography.bodyMedium)
-
-        Column(Modifier.selectableGroup()) {
-            CatalogoAfirmaciones.textos.forEachIndexed { indice, texto ->
-                val numero = indice + 1      // lo que se guarda en el estado: 1 a 4
-                OpcionRadio(
-                    texto = texto,
-                    seleccionada = estado.afirmacion == numero,
-                    onClick = { viewModel.onAfirmacionChange(numero) }
-                )
-            }
-            estado.errores.afirmacion?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-            }
-        }
-
-        estado.errores.guardado?.let {
-            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Button(onClick = { navController.popBackStack() }) {
-                Text("Atrás")
-            }
-            Button(onClick = {
-                viewModel.finalizarRegistro {
-                    navController.navigate(Rutas.FINAL) {
-                        popUpTo(Rutas.AUTORIZACION) { inclusive = true }
+    PantallaFormulario(
+        paso = 6,
+        titulo = "Nivel de interés",
+        subtitulo = "Último paso: cuéntanos qué tan interesado estás.",
+        barraInferior = {
+            BotonesNavegacion(
+                alVolver = { navController.popBackStack() },
+                alContinuar = {
+                    viewModel.finalizarRegistro {
+                        navController.navigate(Rutas.FINAL) {
+                            popUpTo(Rutas.AUTORIZACION) { inclusive = true }
+                        }
                     }
-                }
-            }) {
-                Text("Finalizar")
-            }
-        }
-    }
-}
-
-/**
- * Una opción con RadioButton. Toda la fila es táctil y el texto puede ocupar varias líneas
- * (necesario para las afirmaciones, que son largas).
- */
-@Composable
-private fun OpcionRadio(
-    texto: String,
-    seleccionada: Boolean,
-    onClick: () -> Unit
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .selectable(
-                selected = seleccionada,
-                onClick = onClick,
-                role = Role.RadioButton
+                },
+                textoContinuar = "Finalizar",
+                iconoContinuar = Icons.Filled.Check
             )
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+        }
     ) {
-        RadioButton(selected = seleccionada, onClick = null)   // el toque lo maneja la fila
-        Spacer(Modifier.width(12.dp))
-        Text(texto, Modifier.weight(1f))
+        SeccionTarjeta(titulo = "¿Qué tanto te interesa estudiar en Duoc UC?", icono = Icons.AutoMirrored.Outlined.TrendingUp) {
+            OpcionesEnFila(
+                opciones = listOf("Alto", "Medio", "Bajo"),
+                seleccionada = estado.nivelInteres,
+                alSeleccionar = viewModel::onNivelInteresChange,
+                error = estado.errores.nivelInteres
+            )
+        }
+
+        SeccionTarjeta(titulo = "¿Con cuál te sientes más identificado?", icono = Icons.Outlined.EmojiPeople) {
+            // En el estado se guarda el número de la afirmación (1 a 4), no el texto
+            OpcionesSeleccion(
+                opciones = afirmaciones,
+                seleccionada = estado.afirmacion?.let { afirmaciones.getOrNull(it - 1) } ?: "",
+                alSeleccionar = { viewModel.onAfirmacionChange(afirmaciones.indexOf(it) + 1) },
+                error = estado.errores.afirmacion
+            )
+        }
+
+        estado.errores.guardado?.let { MensajeError(it) }
     }
 }
