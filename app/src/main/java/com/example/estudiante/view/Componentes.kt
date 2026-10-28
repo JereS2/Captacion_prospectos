@@ -44,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -250,6 +251,7 @@ fun OpcionesSeleccion(
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.medium)
                     .selectable(
                         selected = marcada,
                         onClick = { alSeleccionar(opcion) },
@@ -303,6 +305,7 @@ fun OpcionCasilla(
         ),
         modifier = Modifier
             .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
             .toggleable(
                 value = marcada,
                 enabled = habilitada,
@@ -358,6 +361,7 @@ fun OpcionesEnFila(
                     ),
                     modifier = Modifier
                         .weight(1f)
+                        .clip(MaterialTheme.shapes.medium)
                         .selectable(
                             selected = marcada,
                             onClick = { alSeleccionar(opcion) },

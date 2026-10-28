@@ -89,6 +89,7 @@ fun AutorizacionScreen(
             ),
             modifier = Modifier
                 .fillMaxWidth()
+                .clip(MaterialTheme.shapes.large)
                 .toggleable(
                     value = estado.autorizo,
                     onValueChange = viewModel::onAutorizoChange,
