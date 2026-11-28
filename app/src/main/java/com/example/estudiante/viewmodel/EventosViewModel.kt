@@ -75,10 +75,17 @@ class EventosViewModel(
         }
     }
 
-    // Si alguien renombró el evento activo, el panel muestra el nombre nuevo
-    private fun actualizarNombreActivo(eventos: List<EventoDto>) {
+    // Mantiene el evento activo al día con el servidor: si lo renombraron se usa el nombre nuevo,
+    // y si lo eliminaron (por ejemplo desde otro equipo) se quita, para no asociarle cupones nuevos.
+    private suspend fun actualizarNombreActivo(eventos: List<EventoDto>) {
         val activo = eventoActivoStore.eventoActivo.value ?: return
-        val actual = eventos.firstOrNull { it.id == activo.id } ?: return
-        if (actual.nombre != activo.nombre) eventoActivoStore.seleccionar(activo.copy(nombre = actual.nombre))
+        val actual = eventos.firstOrNull { it.id == activo.id }
+        when {
+            actual == null -> {
+                eventoActivoStore.seleccionar(null)
+                _mensajes.send("EL EVENTO ACTIVO YA NO EXISTE. ELIGE OTRO")
+            }
+            actual.nombre != activo.nombre -> eventoActivoStore.seleccionar(activo.copy(nombre = actual.nombre))
+        }
     }
 }
