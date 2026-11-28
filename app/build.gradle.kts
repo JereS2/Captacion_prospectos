@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -9,6 +11,14 @@ plugins {
 // Host de los microservicios. 10.0.2.2 es el computador visto desde el emulador.
 // Para un teléfono físico se define API_HOST en gradle.properties o con -PAPI_HOST=<ip>.
 val apiHost: String = providers.gradleProperty("API_HOST").orNull?.trim()?.takeIf { it.isNotEmpty() } ?: "10.0.2.2"
+
+// Datos de firma del release: keystore.properties en la raíz, o variables de entorno FIRMA_*.
+val propiedadesFirma = Properties().apply {
+    providers.fileContents(rootProject.layout.projectDirectory.file("keystore.properties"))
+        .asText.orNull?.let { load(it.reader()) }
+}
+fun datoFirma(clave: String, variable: String): String? =
+    providers.environmentVariable(variable).orNull ?: propiedadesFirma.getProperty(clave)
 
 android {
     namespace = "com.example.estudiante"
@@ -29,8 +39,22 @@ android {
         buildConfigField("String", "EVENTOS_BASE_URL", "\"http://$apiHost:8082/\"")
     }
 
+    signingConfigs {
+        create("release") {
+            val archivo = datoFirma("storeFile", "FIRMA_STORE_FILE")
+            if (archivo != null) {
+                storeFile = rootProject.file(archivo)
+                storePassword = datoFirma("storePassword", "FIRMA_STORE_PASSWORD")
+                keyAlias = datoFirma("keyAlias", "FIRMA_KEY_ALIAS")
+                keyPassword = datoFirma("keyPassword", "FIRMA_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // APK firmado con keystore/captacion-release.jks (ver keystore.properties)
+            signingConfig = signingConfigs.getByName("release")
             // R8 sobre toda la app. Limitarlo a androidx/kotlin/kotlinx (packageScope) hacía que una
             // clase optimizada quedara en otro paquete que su superclase de kotlin.sequences,
             // y el APK release se cerraba al abrir con IllegalAccessError.
