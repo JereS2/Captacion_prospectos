@@ -8,7 +8,9 @@ import androidx.compose.runtime.getValue
 import androidx.navigation.NavController
 import com.example.estudiante.Rutas
 import com.example.estudiante.model.CatalogoSedes
+import com.example.estudiante.viewmodel.EstudianteUIState
 import com.example.estudiante.viewmodel.EstudianteViewModel
+import com.example.estudiante.viewmodel.FormularioViewModel
 
 @Composable
 fun SedesInteresScreen(
@@ -32,18 +34,24 @@ fun SedesInteresScreen(
             )
         }
     ) {
-        estado.errores.sedes?.let { MensajeError(it) }
+        CamposSedes(estado, viewModel)
+    }
+}
 
-        // Una tarjeta por región, con sus sedes como casillas (igual que en el cupón).
-        CatalogoSedes.porRegion.forEach { (region, sedes) ->
-            SeccionTarjeta(titulo = region, icono = Icons.Outlined.Place) {
-                sedes.forEach { sede ->
-                    OpcionCasilla(
-                        texto = sede.etiqueta,
-                        marcada = sede.nombre in estado.sedes,
-                        alCambiar = { viewModel.onSedeChange(sede.nombre) }
-                    )
-                }
+// Campos del paso 4 (compartidos con la edición de prospectos del administrador)
+@Composable
+fun CamposSedes(estado: EstudianteUIState, viewModel: FormularioViewModel) {
+    estado.errores.sedes?.let { MensajeError(it) }
+
+    // Una tarjeta por región, con sus sedes como casillas (igual que en el cupón).
+    CatalogoSedes.porRegion.forEach { (region, sedes) ->
+        SeccionTarjeta(titulo = region, icono = Icons.Outlined.Place) {
+            sedes.forEach { sede ->
+                OpcionCasilla(
+                    texto = sede.etiqueta,
+                    marcada = sede.nombre in estado.sedes,
+                    alCambiar = { viewModel.onSedeChange(sede.nombre) }
+                )
             }
         }
     }
