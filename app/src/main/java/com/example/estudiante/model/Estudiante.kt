@@ -32,6 +32,8 @@ data class Estudiante(
     val carreras: List<String>,
     val nivelInteres: String,
     val afirmacion: Int,
+    // Evento de captación (feria o colegio) activo al momento de llenar el cupón
+    val eventoId: Long? = null,
     // Control para la sincronización con el servidor
     val fechaCaptura: Long = System.currentTimeMillis(),
     val estadoSync: String = ESTADO_PENDIENTE
@@ -39,6 +41,8 @@ data class Estudiante(
     companion object {
         const val ESTADO_PENDIENTE = "PENDIENTE"
         const val ESTADO_SINCRONIZADO = "SINCRONIZADO"
+        // El servidor lo rechazó por sus datos (ej: RUT ya registrado): reintentar no sirve
+        const val ESTADO_RECHAZADO = "RECHAZADO"
     }
 }
 
