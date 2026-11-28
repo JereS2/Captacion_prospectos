@@ -32,7 +32,6 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -63,7 +62,6 @@ import com.example.estudiante.view.CampoTexto
 import com.example.estudiante.viewmodel.UiState
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 // ---------- Estructura de las pantallas de administración ----------
@@ -305,18 +303,14 @@ fun LocalDate.aTexto(): String = format(formatoFecha)
 
 fun textoFecha(iso: String): String = runCatching { LocalDate.parse(iso).aTexto() }.getOrDefault(iso)
 
-/**
- * Campo de fecha de solo lectura que abre el calendario del sistema (igual que en el formulario).
- * [fechaMaxima] limita el calendario, ej: la fecha de nacimiento no puede ser futura.
- */
+/** Campo de fecha de solo lectura que abre el calendario del sistema (igual que en el formulario). */
 @Composable
 fun CampoFecha(
     fecha: LocalDate?,
     alCambiar: (LocalDate) -> Unit,
     etiqueta: String,
     icono: ImageVector,
-    error: String?,
-    fechaMaxima: LocalDate? = null
+    error: String?
 ) {
     val contexto = LocalContext.current
     val inicial = fecha ?: LocalDate.now()
@@ -332,20 +326,7 @@ fun CampoFecha(
                 contexto,
                 { _, anio, mes, dia -> alCambiar(LocalDate.of(anio, mes + 1, dia)) },
                 inicial.year, inicial.monthValue - 1, inicial.dayOfMonth
-            ).apply {
-                fechaMaxima?.let {
-                    datePicker.maxDate = it.atTime(23, 59).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-                }
-            }.show()
+            ).show()
         }
     )
-}
-
-@Composable
-fun BotonSecundario(texto: String, icono: ImageVector, alPresionar: () -> Unit, modifier: Modifier = Modifier) {
-    OutlinedButton(onClick = alPresionar, shape = MaterialTheme.shapes.medium, modifier = modifier.height(52.dp)) {
-        Icon(icono, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.size(8.dp))
-        Text(texto)
-    }
 }
