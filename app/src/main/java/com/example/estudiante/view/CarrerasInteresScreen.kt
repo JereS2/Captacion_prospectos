@@ -44,7 +44,7 @@ import com.example.estudiante.viewmodel.EstudianteViewModel
 import java.text.Normalizer
 
 // Quita tildes y mayúsculas para buscar: "ingenieria" encuentra "Ingeniería".
-private fun String.sinTildes(): String =
+internal fun String.sinTildes(): String =
     Normalizer.normalize(this, Normalizer.Form.NFD)
         .replace(Regex("\\p{Mn}+"), "")
         .lowercase()
@@ -203,7 +203,7 @@ fun CarrerasInteresScreen(
 
 // Círculo con el número de prioridad
 @Composable
-private fun NumeroPrioridad(numero: Int, modifier: Modifier = Modifier) {
+fun NumeroPrioridad(numero: Int, modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(28.dp)

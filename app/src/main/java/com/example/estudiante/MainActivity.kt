@@ -26,9 +26,15 @@ import androidx.navigation.navArgument
 import com.example.estudiante.view.admin.AdminScreen
 import com.example.estudiante.view.admin.EventoFormularioScreen
 import com.example.estudiante.view.admin.EventosScreen
+import com.example.estudiante.view.admin.ProspectoDetalleScreen
+import com.example.estudiante.view.admin.ProspectoEditarScreen
+import com.example.estudiante.view.admin.ProspectosScreen
 import com.example.estudiante.viewmodel.AdminViewModel
 import com.example.estudiante.viewmodel.EventoFormularioViewModel
 import com.example.estudiante.viewmodel.EventosViewModel
+import com.example.estudiante.viewmodel.ProspectoDetalleViewModel
+import com.example.estudiante.viewmodel.ProspectoEditarViewModel
+import com.example.estudiante.viewmodel.ProspectosViewModel
 
 // Nombres de las pantallas en un solo lugar: evita errores de tipeo entre navigate() y composable().
 object Rutas {
@@ -119,6 +125,29 @@ class MainActivity : ComponentActivity() {
                         val id = entrada.arguments?.getLong("id")?.takeIf { it > 0 }
                         EventoFormularioScreen(navController, viewModel(factory = viewModelFactory {
                             initializer { EventoFormularioViewModel(id, contenedor.eventoRepository, contenedor.eventoActivoStore) }
+                        }))
+                    }
+                    composable(Rutas.PROSPECTOS) { entrada ->
+                        ProspectosScreen(navController, entrada, viewModel(factory = viewModelFactory {
+                            initializer {
+                                ProspectosViewModel(
+                                    contenedor.prospectoRepository,
+                                    contenedor.eventoRepository,
+                                    contenedor.eventoActivoStore
+                                )
+                            }
+                        }))
+                    }
+                    composable(Rutas.PROSPECTO_DETALLE) { entrada ->
+                        val id = entrada.arguments?.getString("id").orEmpty()
+                        ProspectoDetalleScreen(navController, entrada, viewModel(factory = viewModelFactory {
+                            initializer { ProspectoDetalleViewModel(id, contenedor.prospectoRepository) }
+                        }))
+                    }
+                    composable(Rutas.PROSPECTO_EDITAR) { entrada ->
+                        val id = entrada.arguments?.getString("id").orEmpty()
+                        ProspectoEditarScreen(navController, viewModel(factory = viewModelFactory {
+                            initializer { ProspectoEditarViewModel(id, contenedor.prospectoRepository) }
                         }))
                     }
                 }
