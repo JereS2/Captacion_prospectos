@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.legacy.kapt)
+    alias(libs.plugins.kover)
 }
 
 // Host de los microservicios. 10.0.2.2 es el computador visto desde el emulador.
@@ -47,7 +48,77 @@ android {
         compose = true
         buildConfig = true
     }
+    testOptions {
+        unitTests {
+            // Robolectric necesita los recursos y el manifest para dibujar las pantallas Compose
+            isIncludeAndroidResources = true
+            // En pruebas JVM puras, las clases de Android (ej: SQLiteException) devuelven valores
+            // por defecto en vez de lanzar "Stub!"; las pruebas con Robolectric usan las reales.
+            isReturnDefaultValues = true
+            all { it.maxHeapSize = "2g" }
+        }
+    }
 }
+
+// Las pruebas unitarias corren solo sobre debug: release es el mismo código con R8,
+// y correrlas dos veces solo duplicaría el tiempo.
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) { variante ->
+        variante.hostTests[com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE]?.enable = false
+    }
+}
+
+// ---------- Cobertura con Kover ----------
+// koverHtmlReportDebug -> app/build/reports/kover/htmlDebug/index.html
+// koverVerify          -> exige las dos metas:
+//   Gate A (lógica): >= 85 % en ViewModels, repositorios, mapeos y validaciones
+//   Gate B (app):    >= 80 % en todo el módulo, sin código generado ni el tema visual
+kover {
+    currentProject {
+        // Variante propia para medir solo la lógica con las mismas pruebas de debug
+        createVariant("logica") {
+            add("debug")
+        }
+    }
+    reports {
+        filters {
+            excludes {
+                // Solo código generado por herramientas (no escrito por nosotros) y el tema
+                classes(
+                    "*.BuildConfig",
+                    "*.R", "*.R\$*",
+                    "*_Impl", "*_Impl\$*",          // Room genera AppDatabase_Impl y EstudianteDao_Impl
+                    "*Generated*",
+                    "*\$\$serializer"                // kotlinx.serialization genera los serializadores
+                )
+                packages("com.example.estudiante.ui.theme")
+            }
+        }
+        total {
+            verify {
+                rule("Gate B: modulo app completo") { minBound(80) }
+            }
+        }
+        variant("logica") {
+            filters {
+                includes {
+                    packages(
+                        "com.example.estudiante.viewmodel",
+                        "com.example.estudiante.repository",
+                        "com.example.estudiante.data.external",
+                        "com.example.estudiante.remote"
+                    )
+                }
+            }
+            verify {
+                rule("Gate A: logica") { minBound(85) }
+            }
+        }
+    }
+}
+
+// koverVerify revisa el Gate B (total) y además el Gate A
+tasks.matching { it.name == "koverVerify" }.configureEach { dependsOn("koverVerifyLogica") }
 
 // Genera res/xml/network_security_config.xml: HTTP sin cifrar se permite SOLO hacia los hosts
 // de los microservicios (y el emulador). Cualquier otro dominio sigue exigiendo HTTPS.
@@ -114,6 +185,16 @@ dependencies {
     // El log de peticiones HTTP solo existe en debug: no queda dentro del APK release
     debugImplementation(libs.okhttp.logging)
     testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.androidx.navigation.testing)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation("androidx.room:room-testing:2.8.5")
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
