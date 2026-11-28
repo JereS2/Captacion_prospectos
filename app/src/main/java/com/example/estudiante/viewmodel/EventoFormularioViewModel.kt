@@ -2,11 +2,14 @@ package com.example.estudiante.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.estudiante.data.external.Feriado
+import com.example.estudiante.data.external.FeriadosRepository
 import com.example.estudiante.remote.dto.EstadoEvento
 import com.example.estudiante.remote.dto.EventoDto
 import com.example.estudiante.remote.dto.TipoEvento
 import com.example.estudiante.repository.EventoActivoStore
 import com.example.estudiante.repository.EventoRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,8 +44,14 @@ data class EventoErrores(
 class EventoFormularioViewModel(
     private val eventoId: Long?,
     private val repository: EventoRepository,
-    private val eventoActivoStore: EventoActivoStore
+    private val eventoActivoStore: EventoActivoStore,
+    private val feriadosRepository: FeriadosRepository
 ) : ViewModel() {
+
+    // Si la fecha elegida es feriado se muestra un aviso. No impide guardar: hay ferias en fin de semana.
+    private val _feriado = MutableStateFlow<Feriado?>(null)
+    val feriado: StateFlow<Feriado?> = _feriado.asStateFlow()
+    private var consultaFeriado: Job? = null
 
     val esNuevo: Boolean = eventoId == null
 
@@ -77,6 +86,7 @@ class EventoFormularioViewModel(
                         tipo = e.tipo,
                         estado = e.estado ?: EstadoEvento.PLANIFICADO
                     )
+                    _formulario.value.fecha?.let(::revisarFeriado)
                     _carga.value = UiState.Success(Unit)
                 }
                 .onFailure { _carga.value = UiState.Error(it.message.orEmpty()) }
@@ -92,8 +102,19 @@ class EventoFormularioViewModel(
     fun onComunaChange(valor: String) =
         _formulario.update { it.copy(comuna = valor.take(60), errores = it.errores.copy(comuna = null)) }
 
-    fun onFechaChange(valor: LocalDate) =
+    fun onFechaChange(valor: LocalDate) {
         _formulario.update { it.copy(fecha = valor, errores = it.errores.copy(fecha = null)) }
+        revisarFeriado(valor)
+    }
+
+    // Consulta la API de feriados (o su caché). Si falla, simplemente no hay aviso.
+    private fun revisarFeriado(fecha: LocalDate) {
+        consultaFeriado?.cancel()
+        _feriado.value = null
+        consultaFeriado = viewModelScope.launch {
+            _feriado.value = feriadosRepository.feriadoEn(fecha)
+        }
+    }
 
     fun onTipoChange(valor: TipoEvento) =
         _formulario.update { it.copy(tipo = valor, errores = it.errores.copy(tipo = null)) }

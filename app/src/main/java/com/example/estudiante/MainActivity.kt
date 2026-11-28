@@ -142,7 +142,14 @@ class MainActivity : ComponentActivity() {
                     ) { entrada ->
                         val id = entrada.arguments?.getLong("id")?.takeIf { it > 0 }
                         EventoFormularioScreen(navController, viewModel(factory = viewModelFactory {
-                            initializer { EventoFormularioViewModel(id, contenedor.eventoRepository, contenedor.eventoActivoStore) }
+                            initializer {
+                                EventoFormularioViewModel(
+                                    id,
+                                    contenedor.eventoRepository,
+                                    contenedor.eventoActivoStore,
+                                    contenedor.feriadosRepository
+                                )
+                            }
                         }))
                     }
                     composable(Rutas.PROSPECTOS) { entrada ->

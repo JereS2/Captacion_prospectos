@@ -15,7 +15,11 @@ import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -41,6 +45,7 @@ fun EventoFormularioScreen(navController: NavController, viewModel: EventoFormul
     val carga by viewModel.carga.collectAsState()
     val formulario by viewModel.formulario.collectAsState()
     val guardando by viewModel.guardando.collectAsState()
+    val feriado by viewModel.feriado.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     MostrarMensajes(viewModel.mensajes, snackbar)
 
@@ -88,6 +93,7 @@ fun EventoFormularioScreen(navController: NavController, viewModel: EventoFormul
                     icono = Icons.Outlined.Event,
                     error = formulario.errores.fecha
                 )
+                feriado?.let { AvisoFeriado(it.nombre) }
             }
 
             SeccionTarjeta(titulo = "Tipo", icono = Icons.Outlined.Category) {
@@ -109,6 +115,22 @@ fun EventoFormularioScreen(navController: NavController, viewModel: EventoFormul
             }
         }
     }
+}
+
+/** Aviso (no bloquea el guardado) cuando la fecha del evento cae en un feriado. */
+@Composable
+private fun AvisoFeriado(nombre: String) {
+    AssistChip(
+        onClick = {},
+        label = { Text("Es feriado: $nombre") },
+        leadingIcon = { Icon(Icons.Outlined.WarningAmber, contentDescription = null, modifier = Modifier.size(18.dp)) },
+        colors = AssistChipDefaults.assistChipColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            labelColor = MaterialTheme.colorScheme.onTertiaryContainer,
+            leadingIconContentColor = MaterialTheme.colorScheme.onTertiaryContainer
+        ),
+        border = null
+    )
 }
 
 /** Botón principal de los formularios de administración, con indicador mientras se guarda. */
