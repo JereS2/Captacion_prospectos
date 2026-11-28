@@ -137,6 +137,46 @@ class EstudianteViewModelTest {
     }
 
     @Test
+    fun `rut escrito sin guion se acepta y queda guardado con guion`() {
+        // Arrange
+        viewModel.onRutChange("123456785")
+
+        // Act
+        viewModel.validarDatosPersonales()
+
+        // Assert
+        val estado = viewModel.estado.value
+        assertEquals("12345678-5", estado.rut)
+        assertNull(estado.errores.rut)
+    }
+
+    @Test
+    fun `rut sin guion con digito verificador incorrecto muestra RUT INVALIDO`() {
+        // Arrange
+        viewModel.onRutChange("123456789")
+
+        // Act
+        viewModel.validarDatosPersonales()
+
+        // Assert
+        assertEquals("RUT INVÁLIDO", viewModel.estado.value.errores.rut)
+    }
+
+    @Test
+    fun `rut con guion pero sin digito verificador muestra el formato esperado`() {
+        // Arrange
+        viewModel.onRutChange("12345678-")
+
+        // Act
+        viewModel.validarDatosPersonales()
+
+        // Assert
+        val estado = viewModel.estado.value
+        assertEquals("12345678-", estado.rut)
+        assertEquals("FORMATO: 12345678-9", estado.errores.rut)
+    }
+
+    @Test
     fun `rut sin guion o muy corto muestra el formato esperado`() {
         // Arrange
         llenarDatosPersonalesValidos()

@@ -145,6 +145,8 @@ abstract class FormularioViewModel(estadoInicial: EstudianteUIState = Estudiante
     // Revisa cada campo y, si algo está mal, guarda el mensaje que se mostrará bajo el campo.
     // Devuelve true solo si todo está correcto.
     fun validarDatosPersonales(): Boolean {
+        // Si escribió el RUT sin guion (ej: 123456785), se agrega antes del dígito verificador
+        _estado.update { it.copy(rut = rutConGuion(it.rut)) }
         val e = _estado.value
         val errores = e.errores.copy(
             // Formato 12345678-9 o 12345678-K, y además el dígito verificador debe ser correcto
@@ -244,6 +246,11 @@ abstract class FormularioViewModel(estadoInicial: EstudianteUIState = Estudiante
     // Deja solo letras (incluye tildes y ñ) y espacios
     private fun soloLetras(valor: String): String =
         valor.filter { it.isLetter() || it == ' ' }
+
+    // Si el RUT viene sin guion, lo agrega antes del último carácter (el dígito verificador).
+    // Si ya trae guion se deja tal cual, para no cambiar lo que escribió (ej: "12345678-" sigue incompleto).
+    private fun rutConGuion(rut: String): String =
+        if ('-' in rut || rut.length < 2) rut else rut.dropLast(1) + "-" + rut.last()
 
     // Revisa que el último dígito del RUT (el que va después del guion) sea el correcto.
     // Se usa el cálculo oficial "módulo 11": se multiplican los números del RUT

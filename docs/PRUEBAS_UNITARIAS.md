@@ -1,7 +1,7 @@
 # Guía de pruebas unitarias – Captación de Prospectos
 
 > Todo lo que aparece aquí (código, números y comandos) sale de las pruebas que están en
-> `app/src/test/` y de la última ejecución: **261 pruebas, 0 fallas**.
+> `app/src/test/` y de la última ejecución: **264 pruebas, 0 fallas**.
 
 ---
 
@@ -165,7 +165,7 @@ fun `sincronizar sin conexion devuelve error y el cupon sigue PENDIENTE`() = run
 
 | Clase de prueba | Qué se prueba | Nº de tests |
 |---|---|---|
-| `EstudianteViewModelTest` | Todas las validaciones del cupón (RUT módulo 11 con K y 0, edad 17/100 y cumpleaños, celular, email, "Otra", establecimiento con letras, máx. 3 carreras, sedes), los filtros al escribir y `finalizarRegistro` | 56 |
+| `EstudianteViewModelTest` | Todas las validaciones del cupón (RUT módulo 11 con K y 0, con o sin guion, edad 17/100 y cumpleaños, celular, email, "Otra", establecimiento con letras, máx. 3 carreras, sedes), los filtros al escribir y `finalizarRegistro` | 59 |
 | `ProspectoRepositoryTest` | Guardar en Room, sincronizar (éxito, sin red, rechazo por RUT), lotes de 500, 409, 404, eliminar | 18 |
 | `MapeoProspectoTest` | Conversión app ↔ servidor: apellidos, fechas, carreras | 8 |
 | `ErroresApiTest` | Traducción de errores HTTP/red a mensajes en español | 11 |
@@ -185,7 +185,7 @@ fun `sincronizar sin conexion devuelve error y el cupon sigue PENDIENTE`() = run
 | `PantallasAdminEventosTest` | Panel de administración, lista y formulario de eventos (Robolectric) | 22 |
 | `PantallasAdminProspectosTest` | Prospectos, detalle, edición, reporte y feriados (Robolectric) | 25 |
 | `MainActivityTest` | La app abre con sus dependencias reales y navega el kiosco | 3 |
-| **Total** | | **261** |
+| **Total** | | **264** |
 
 ---
 
@@ -281,7 +281,7 @@ herramientas: `BuildConfig`, `R`, las clases `*_Impl` que genera Room, los seria
 ### Comandos (terminal, en la carpeta del proyecto)
 ```bash
 # Windows: usar gradlew.bat en vez de ./gradlew
-./gradlew testDebugUnitTest        # corre las 261 pruebas (~1 minuto en nuestro equipo)
+./gradlew testDebugUnitTest        # corre las 264 pruebas (~1 minuto en nuestro equipo)
 ./gradlew koverHtmlReportDebug     # genera el reporte de cobertura HTML
 ./gradlew koverVerify              # revisa el Gate A (85 %) y el Gate B (80 %)
 ```
@@ -297,7 +297,7 @@ Si todo está bien, cada comando termina con **`BUILD SUCCESSFUL`**.
   pestaña *Terminal* de Android Studio.)
 
 ### Guion (60–90 segundos)
-> "Nuestra app tiene **261 pruebas unitarias** escritas con JUnit. Las voy a ejecutar ahora.
+> "Nuestra app tiene **264 pruebas unitarias** escritas con JUnit. Las voy a ejecutar ahora.
 > *(lanzar `./gradlew testDebugUnitTest`)*
 > Mientras corren: probamos tres niveles. Primero la **lógica**: por ejemplo, la validación del RUT
 > con el módulo 11, incluyendo los casos difíciles del dígito K y del 0. Segundo, los **repositorios**:

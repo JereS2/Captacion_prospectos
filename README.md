@@ -147,7 +147,7 @@ java -jar bundletool.jar build-apks --bundle=apk/captacion-prospectos-1.0-releas
 
 ## Pruebas unitarias y cobertura
 
-**261 pruebas** (JUnit 4, MockK, coroutines-test, Turbine y Robolectric para las pantallas Compose).
+**264 pruebas** (JUnit 4, MockK, coroutines-test, Turbine y Robolectric para las pantallas Compose).
 
 | Meta (Kover) | Mínimo | Resultado |
 |---|---|---|
