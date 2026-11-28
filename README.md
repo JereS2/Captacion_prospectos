@@ -152,7 +152,7 @@ java -jar bundletool.jar build-apks --bundle=apk/captacion-prospectos-1.0-releas
 | Meta (Kover) | Mínimo | Resultado |
 |---|---|---|
 | Gate A – lógica (ViewModels, repositorios, mapeos, validaciones) | 85 % | **99,26 %** |
-| Gate B – módulo app completo, incluidas las pantallas | 80 % | **97,02 %** |
+| Gate B – módulo app completo, incluidas las pantallas | 80 % | **97,03 %** |
 
 ```bash
 ./gradlew testDebugUnitTest      # ejecuta las pruebas

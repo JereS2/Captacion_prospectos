@@ -249,8 +249,8 @@ código fue probado.
 
 | Meta | Qué mide | Mínimo exigido | Resultado |
 |---|---|---|---|
-| **Gate A – lógica** | ViewModels, repositorios, mapeos, validaciones y manejo de errores (`viewmodel`, `repository`, `data/external`, `remote`) | 85 % | **99,26 %** (800 de 806 líneas) |
-| **Gate B – app completa** | Todo el módulo `app`, **incluidas las pantallas** | 80 % | **97,02 %** (2.609 de 2.689 líneas) |
+| **Gate A – lógica** | ViewModels, repositorios, mapeos, validaciones y manejo de errores (`viewmodel`, `repository`, `data/external`, `remote`) | 85 % | **99,26 %** (802 de 808 líneas) |
+| **Gate B – app completa** | Todo el módulo `app`, **incluidas las pantallas** | 80 % | **97,03 %** (2.611 de 2.691 líneas) |
 
 **Qué se excluye (y por qué):** solo código que **no escribimos nosotros**, sino que generan las
 herramientas: `BuildConfig`, `R`, las clases `*_Impl` que genera Room, los serializadores
