@@ -1,7 +1,10 @@
 package com.example.estudiante
 
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import android.graphics.Color
 import androidx.activity.SystemBarStyle
@@ -64,9 +67,19 @@ object Rutas {
     fun prospectoEditar(id: String) = "prospecto/$id/editar"
 }
 
+// Android 17 (API 37) exige este permiso para conectarse a IPs de la red local, que es donde
+// corren los microservicios. Sin él las conexiones no fallan al instante: se agotan los 5 s del timeout.
+private const val PERMISO_RED_LOCAL = "android.permission.ACCESS_LOCAL_NETWORK"
+private const val API_RED_LOCAL = 37
+
 class MainActivity : ComponentActivity() {
+
+    // Si se rechaza, la app sigue funcionando sin conexión: los cupones quedan PENDIENTES
+    private val pedirRedLocal = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) pedirPermisoRedLocal()
         // Íconos claros en la barra de estado, porque el encabezado de cada pantalla es oscuro
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         setContent {
@@ -165,6 +178,14 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+
+    private fun pedirPermisoRedLocal() {
+        if (Build.VERSION.SDK_INT >= API_RED_LOCAL &&
+            checkSelfPermission(PERMISO_RED_LOCAL) != PackageManager.PERMISSION_GRANTED
+        ) {
+            pedirRedLocal.launch(PERMISO_RED_LOCAL)
         }
     }
 }

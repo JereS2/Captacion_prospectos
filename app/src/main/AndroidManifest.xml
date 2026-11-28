@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 17+: sin este permiso no se puede conectar a IPs de la red local
+         (el computador con los microservicios, o 10.0.2.2 en el emulador) -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
     <application
         android:name=".CaptacionApp"
