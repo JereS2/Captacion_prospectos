@@ -1,8 +1,13 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.legacy.kapt)
 }
+
+// Host de los microservicios. 10.0.2.2 es el computador visto desde el emulador.
+// Para un teléfono físico se define API_HOST en gradle.properties o con -PAPI_HOST=<ip>.
+val apiHost: String = providers.gradleProperty("API_HOST").orNull?.trim()?.takeIf { it.isNotEmpty() } ?: "10.0.2.2"
 
 android {
     namespace = "com.example.estudiante"
@@ -18,6 +23,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "PROSPECTOS_BASE_URL", "\"http://$apiHost:8081/\"")
+        buildConfigField("String", "EVENTOS_BASE_URL", "\"http://$apiHost:8082/\"")
     }
 
     buildTypes {
@@ -34,6 +42,52 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+}
+
+// Genera res/xml/network_security_config.xml: HTTP sin cifrar se permite SOLO hacia los hosts
+// de los microservicios (y el emulador). Cualquier otro dominio sigue exigiendo HTTPS.
+// Se genera para que la lista coincida siempre con API_HOST, también en release.
+abstract class GenerarNetworkSecurityConfig : DefaultTask() {
+    @get:Input
+    abstract val hosts: ListProperty<String>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generar() {
+        val dominios = hosts.get().joinToString("\n") {
+            "        <domain includeSubdomains=\"false\">$it</domain>"
+        }
+        val archivo = outputDir.file("xml/network_security_config.xml").get().asFile
+        archivo.parentFile.mkdirs()
+        archivo.writeText(
+            """
+            |<?xml version="1.0" encoding="utf-8"?>
+            |<!-- Archivo generado por la tarea generarNetworkSecurityConfig. No editar. -->
+            |<network-security-config>
+            |    <base-config cleartextTrafficPermitted="false" />
+            |    <domain-config cleartextTrafficPermitted="true">
+            |$dominios
+            |    </domain-config>
+            |</network-security-config>
+            |""".trimMargin()
+        )
+    }
+}
+
+val generarNetworkSecurityConfig = tasks.register<GenerarNetworkSecurityConfig>("generarNetworkSecurityConfig") {
+    hosts.set(listOf("10.0.2.2", "localhost", "127.0.0.1", apiHost).distinct())
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.res?.addGeneratedSourceDirectory(
+            generarNetworkSecurityConfig,
+            GenerarNetworkSecurityConfig::outputDir
+        )
     }
 }
 
@@ -49,6 +103,13 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.navigation.runtime.ktx)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.kotlinx.serialization)
+    implementation(libs.okhttp)
+    // El log de peticiones HTTP solo existe en debug: no queda dentro del APK release
+    debugImplementation(libs.okhttp.logging)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
