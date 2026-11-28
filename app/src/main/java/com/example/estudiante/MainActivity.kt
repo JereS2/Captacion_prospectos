@@ -6,16 +6,12 @@ import androidx.activity.compose.setContent
 import android.graphics.Color
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.estudiante.model.AppDatabase
-import com.example.estudiante.repository.EstudianteRepository
 import com.example.estudiante.ui.theme.EstudianteTheme
 import com.example.estudiante.view.ActividadActualScreen
 import com.example.estudiante.view.AutorizacionScreen
@@ -46,10 +42,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             EstudianteTheme {
                 val navController = rememberNavController()
-                val context = LocalContext.current
-                val repository = remember { EstudianteRepository(AppDatabase.getDatabase(context).estudianteDao()) }
+                val contenedor = (application as CaptacionApp).contenedor
                 val estudianteViewModel: EstudianteViewModel = viewModel(
-                    factory = viewModelFactory { initializer { EstudianteViewModel(repository) } }
+                    factory = viewModelFactory {
+                        initializer {
+                            EstudianteViewModel(contenedor.prospectoRepository, contenedor.eventoActivoStore)
+                        }
+                    }
                 )
 
                 // Cada pantalla maneja sus márgenes (barra de estado, navegación y teclado) en PantallaFormulario
