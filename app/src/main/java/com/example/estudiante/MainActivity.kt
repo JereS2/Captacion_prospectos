@@ -33,6 +33,8 @@ import com.example.estudiante.view.admin.ProspectoDetalleScreen
 import com.example.estudiante.view.admin.ProspectoEditarScreen
 import com.example.estudiante.view.admin.ProspectosScreen
 import com.example.estudiante.view.admin.ReporteScreen
+import com.example.estudiante.view.admin.FeriadosScreen
+import com.example.estudiante.viewmodel.FeriadosViewModel
 import com.example.estudiante.viewmodel.ReporteViewModel
 import com.example.estudiante.viewmodel.AdminViewModel
 import com.example.estudiante.viewmodel.EventoFormularioViewModel
@@ -60,6 +62,7 @@ object Rutas {
     const val PROSPECTO_DETALLE = "prospecto/{id}"
     const val PROSPECTO_EDITAR = "prospecto/{id}/editar"
     const val REPORTE = "reporte"
+    const val FERIADOS = "feriados"
 
     // Sin id se crea un evento nuevo
     fun eventoFormulario(id: Long? = null) = if (id == null) "evento/formulario" else "evento/formulario?id=$id"
@@ -174,6 +177,11 @@ class MainActivity : ComponentActivity() {
                                     contenedor.eventoActivoStore
                                 )
                             }
+                        }))
+                    }
+                    composable(Rutas.FERIADOS) {
+                        FeriadosScreen(navController, viewModel(factory = viewModelFactory {
+                            initializer { FeriadosViewModel(contenedor.feriadosRepository) }
                         }))
                     }
                 }

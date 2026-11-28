@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.EventAvailable
@@ -109,6 +110,9 @@ fun AdminScreen(navController: NavController, viewModel: AdminViewModel) {
             }
             OpcionMenu("Reporte de carreras", "Carreras más elegidas por los interesados", Icons.Outlined.BarChart) {
                 navController.navigate(Rutas.REPORTE)
+            }
+            OpcionMenu("Feriados", "Feriados de Chile para planificar eventos", Icons.Outlined.Celebration) {
+                navController.navigate(Rutas.FERIADOS)
             }
         }
     }

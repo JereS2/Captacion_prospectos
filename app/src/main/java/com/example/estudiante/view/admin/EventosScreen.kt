@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.AssistChip
@@ -58,6 +59,12 @@ fun EventosScreen(navController: NavController, entrada: NavBackStackEntry, view
         titulo = "Eventos",
         alVolver = { navController.popBackStack() },
         snackbar = snackbar,
+        acciones = {
+            // Atajo para revisar feriados antes de programar un evento
+            IconButton(onClick = { navController.navigate(Rutas.FERIADOS) }) {
+                Icon(Icons.Outlined.Celebration, contentDescription = "Ver feriados")
+            }
+        },
         botonFlotante = {
             ExtendedFloatingActionButton(
                 onClick = { navController.navigate(Rutas.eventoFormulario()) },
