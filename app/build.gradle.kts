@@ -30,9 +30,12 @@ android {
 
     buildTypes {
         release {
+            // R8 sobre toda la app. Limitarlo a androidx/kotlin/kotlinx (packageScope) hacía que una
+            // clase optimizada quedara en otro paquete que su superclase de kotlin.sequences,
+            // y el APK release se cerraba al abrir con IllegalAccessError.
+            // Retrofit, kotlinx.serialization y Room traen sus propias reglas de R8.
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
