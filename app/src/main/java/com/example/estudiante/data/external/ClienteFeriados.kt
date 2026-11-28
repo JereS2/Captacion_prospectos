@@ -15,7 +15,8 @@ object ClienteFeriados {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    fun crearApi(): FeriadosApi {
+    // urlBase se puede cambiar solo para las pruebas (servidor HTTP local de mentira)
+    fun crearApi(urlBase: String = URL_BASE): FeriadosApi {
         val http = OkHttpClient.Builder()
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(10, TimeUnit.SECONDS)
@@ -24,7 +25,7 @@ object ClienteFeriados {
             .build()
 
         return Retrofit.Builder()
-            .baseUrl(URL_BASE)
+            .baseUrl(urlBase)
             .client(http)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
