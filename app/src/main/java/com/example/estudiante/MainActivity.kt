@@ -21,8 +21,14 @@ import com.example.estudiante.view.FinalizarScreen
 import com.example.estudiante.view.SedesInteresScreen
 import com.example.estudiante.viewmodel.EstudianteViewModel
 import com.example.estudiante.view.NivelInteresScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.example.estudiante.view.admin.AdminScreen
+import com.example.estudiante.view.admin.EventoFormularioScreen
+import com.example.estudiante.view.admin.EventosScreen
 import com.example.estudiante.viewmodel.AdminViewModel
+import com.example.estudiante.viewmodel.EventoFormularioViewModel
+import com.example.estudiante.viewmodel.EventosViewModel
 
 // Nombres de las pantallas en un solo lugar: evita errores de tipeo entre navigate() y composable().
 object Rutas {
@@ -99,6 +105,20 @@ class MainActivity : ComponentActivity() {
                     composable(Rutas.ADMIN) {
                         AdminScreen(navController, viewModel(factory = viewModelFactory {
                             initializer { AdminViewModel(contenedor.prospectoRepository, contenedor.eventoActivoStore) }
+                        }))
+                    }
+                    composable(Rutas.EVENTOS) { entrada ->
+                        EventosScreen(navController, entrada, viewModel(factory = viewModelFactory {
+                            initializer { EventosViewModel(contenedor.eventoRepository, contenedor.eventoActivoStore) }
+                        }))
+                    }
+                    composable(
+                        Rutas.EVENTO_FORMULARIO,
+                        arguments = listOf(navArgument("id") { type = NavType.LongType; defaultValue = -1L })
+                    ) { entrada ->
+                        val id = entrada.arguments?.getLong("id")?.takeIf { it > 0 }
+                        EventoFormularioScreen(navController, viewModel(factory = viewModelFactory {
+                            initializer { EventoFormularioViewModel(id, contenedor.eventoRepository, contenedor.eventoActivoStore) }
                         }))
                     }
                 }
