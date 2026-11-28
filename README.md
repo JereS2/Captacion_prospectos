@@ -128,6 +128,21 @@ Abrir el proyecto en Android Studio y ejecutar. Por defecto la app busca los mic
 # resultado: app/build/outputs/apk/release/app-release.apk (ya firmado)
 ```
 
+### Android App Bundle (.aab) y conversión a APK
+- **AAB incluido:** `apk/captacion-prospectos-1.0-release.aab`, firmado con el mismo keystore. Es el formato que se sube a Google Play.
+- **APK obtenido desde el AAB:** `apk/captacion-prospectos-1.0-desde-aab.apk`, generado con [bundletool](https://github.com/google/bundletool) (APK universal). Se probó en el emulador y abre igual que el APK release.
+
+```bash
+./gradlew bundleRelease
+# resultado: app/build/outputs/bundle/release/app-release.aab (ya firmado)
+
+java -jar bundletool.jar build-apks --bundle=apk/captacion-prospectos-1.0-release.aab \
+  --output=app.apks --mode=universal \
+  --ks=keystore/captacion-release.jks --ks-key-alias=captacion \
+  --ks-pass=pass:CaptacionDuoc2026 --key-pass=pass:CaptacionDuoc2026
+# app.apks es un .zip: adentro está universal.apk, instalable con adb install
+```
+
 ---
 
 ## Pruebas unitarias y cobertura
@@ -162,7 +177,7 @@ Está aislada en `data/external`, con su propia instancia de Retrofit, repositor
 ```
 Captacion_prospectos/
 ├── app/                      Código de la app y pruebas (src/test)
-├── apk/                      APK release firmado
+├── apk/                      APK y AAB release firmados, y APK convertido desde el AAB
 ├── docs/                     Documentación (guía de pruebas unitarias)
 ├── keystore/                 Keystore de firma
 ├── keystore.properties       Claves de firma (académico)
