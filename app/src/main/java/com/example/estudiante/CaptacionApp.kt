@@ -2,6 +2,8 @@ package com.example.estudiante
 
 import android.app.Application
 import android.content.Context
+import com.example.estudiante.data.external.ClienteFeriados
+import com.example.estudiante.data.external.FeriadosRepository
 import com.example.estudiante.model.AppDatabase
 import com.example.estudiante.remote.ClienteApi
 import com.example.estudiante.remote.EventoApi
@@ -29,6 +31,10 @@ class AppContainer(context: Context) {
     val prospectoRepository by lazy { ProspectoRepository(baseDatos.estudianteDao(), prospectoApi) }
     val eventoRepository by lazy { EventoRepository(eventoApi) }
     val eventoActivoStore: EventoActivoStore by lazy { EventoActivoPreferencias(context) }
+
+    // API externa (Nager.Date): cliente y repositorio propios, separados de los microservicios.
+    // Al ser una sola instancia, su caché en memoria dura toda la sesión.
+    val feriadosRepository by lazy { FeriadosRepository(ClienteFeriados.crearApi()) }
 }
 
 class CaptacionApp : Application() {
