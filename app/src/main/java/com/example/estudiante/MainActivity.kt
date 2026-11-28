@@ -29,6 +29,8 @@ import com.example.estudiante.view.admin.EventosScreen
 import com.example.estudiante.view.admin.ProspectoDetalleScreen
 import com.example.estudiante.view.admin.ProspectoEditarScreen
 import com.example.estudiante.view.admin.ProspectosScreen
+import com.example.estudiante.view.admin.ReporteScreen
+import com.example.estudiante.viewmodel.ReporteViewModel
 import com.example.estudiante.viewmodel.AdminViewModel
 import com.example.estudiante.viewmodel.EventoFormularioViewModel
 import com.example.estudiante.viewmodel.EventosViewModel
@@ -148,6 +150,17 @@ class MainActivity : ComponentActivity() {
                         val id = entrada.arguments?.getString("id").orEmpty()
                         ProspectoEditarScreen(navController, viewModel(factory = viewModelFactory {
                             initializer { ProspectoEditarViewModel(id, contenedor.prospectoRepository) }
+                        }))
+                    }
+                    composable(Rutas.REPORTE) {
+                        ReporteScreen(navController, viewModel(factory = viewModelFactory {
+                            initializer {
+                                ReporteViewModel(
+                                    contenedor.prospectoRepository,
+                                    contenedor.eventoRepository,
+                                    contenedor.eventoActivoStore
+                                )
+                            }
                         }))
                     }
                 }
