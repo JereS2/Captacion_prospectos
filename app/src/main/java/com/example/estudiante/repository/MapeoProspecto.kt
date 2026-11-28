@@ -101,12 +101,14 @@ internal fun separarApellidos(apellidos: String): Pair<String, String?> {
 }
 
 // El selector de fecha guarda la fecha local del teléfono; se usa la misma zona para no correr el día
-internal fun milisAFecha(milis: Long): String =
-    Instant.ofEpochMilli(milis).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+fun Long.aFechaLocal(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneId.systemDefault()).toLocalDate()
 
 // Mediodía: así ningún cambio de zona horaria mueve la fecha al día anterior o siguiente
-internal fun fechaAMilis(fecha: String): Long =
-    LocalDate.parse(fecha).atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+fun LocalDate.aMilis(): Long = atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
+internal fun milisAFecha(milis: Long): String = milis.aFechaLocal().toString()
+
+internal fun fechaAMilis(fecha: String): Long = LocalDate.parse(fecha).aMilis()
 
 private val carrerasPorEtiqueta = CatalogoCarreras.todas.associateBy { it.etiqueta }
 

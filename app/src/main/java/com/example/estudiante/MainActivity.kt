@@ -21,6 +21,8 @@ import com.example.estudiante.view.FinalizarScreen
 import com.example.estudiante.view.SedesInteresScreen
 import com.example.estudiante.viewmodel.EstudianteViewModel
 import com.example.estudiante.view.NivelInteresScreen
+import com.example.estudiante.view.admin.AdminScreen
+import com.example.estudiante.viewmodel.AdminViewModel
 
 // Nombres de las pantallas en un solo lugar: evita errores de tipeo entre navigate() y composable().
 object Rutas {
@@ -32,6 +34,20 @@ object Rutas {
     const val NIVEL_INTERES = "nivelInteres"
 
     const val FINAL = "final"
+
+    // Administración (personal de Duoc)
+    const val ADMIN = "admin"
+    const val EVENTOS = "eventos"
+    const val EVENTO_FORMULARIO = "evento/formulario?id={id}"
+    const val PROSPECTOS = "prospectos"
+    const val PROSPECTO_DETALLE = "prospecto/{id}"
+    const val PROSPECTO_EDITAR = "prospecto/{id}/editar"
+    const val REPORTE = "reporte"
+
+    // Sin id se crea un evento nuevo
+    fun eventoFormulario(id: Long? = null) = if (id == null) "evento/formulario" else "evento/formulario?id=$id"
+    fun prospectoDetalle(id: String) = "prospecto/$id"
+    fun prospectoEditar(id: String) = "prospecto/$id/editar"
 }
 
 class MainActivity : ComponentActivity() {
@@ -76,6 +92,14 @@ class MainActivity : ComponentActivity() {
                     }
                     composable(Rutas.FINAL) {
                         FinalizarScreen(navController, estudianteViewModel)
+                    }
+
+                    // ---------- Administración ----------
+                    // Cada pantalla tiene su propio ViewModel, ligado a su entrada de navegación
+                    composable(Rutas.ADMIN) {
+                        AdminScreen(navController, viewModel(factory = viewModelFactory {
+                            initializer { AdminViewModel(contenedor.prospectoRepository, contenedor.eventoActivoStore) }
+                        }))
                     }
                 }
             }

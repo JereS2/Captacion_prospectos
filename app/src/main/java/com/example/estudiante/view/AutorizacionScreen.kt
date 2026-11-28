@@ -6,9 +6,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +42,16 @@ fun AutorizacionScreen(
         paso = 1,
         titulo = "¡Hola!",
         subtitulo = "Antes de comenzar, necesitamos tu autorización para usar tus datos.",
+        // Acceso del personal de Duoc: eventos, sincronización y reportes
+        accion = {
+            IconButton(onClick = { navController.navigate(Rutas.ADMIN) }) {
+                Icon(
+                    Icons.Outlined.Settings,
+                    contentDescription = "Administración",
+                    tint = Color.White.copy(alpha = 0.7f)
+                )
+            }
+        },
         barraInferior = {
             BotonContinuar(
                 alContinuar = { navController.navigate(Rutas.DATOS_PERSONALES) },

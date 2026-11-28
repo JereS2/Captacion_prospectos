@@ -63,6 +63,7 @@ const val TOTAL_PASOS = 6
 
 // Estructura común de todas las pantallas: encabezado, contenido con scroll y botones abajo.
 // Con desplazable = false el contenido no tiene scroll ni márgenes propios (para usar un LazyColumn).
+// "accion" es un botón opcional en la esquina del encabezado (ej: acceso a administración).
 @Composable
 fun PantallaFormulario(
     paso: Int,
@@ -70,6 +71,7 @@ fun PantallaFormulario(
     subtitulo: String,
     barraInferior: @Composable () -> Unit,
     desplazable: Boolean = true,
+    accion: (@Composable () -> Unit)? = null,
     contenido: @Composable ColumnScope.() -> Unit
 ) {
     Column(
@@ -78,7 +80,7 @@ fun PantallaFormulario(
             .background(MaterialTheme.colorScheme.background)
             .imePadding()
     ) {
-        Encabezado(paso, titulo, subtitulo)
+        Encabezado(paso, titulo, subtitulo, accion)
         if (desplazable) {
             Column(
                 Modifier
@@ -108,7 +110,7 @@ fun PantallaFormulario(
 
 // Franja superior con degradado, indicador de paso y barra de progreso
 @Composable
-private fun Encabezado(paso: Int, titulo: String, subtitulo: String) {
+private fun Encabezado(paso: Int, titulo: String, subtitulo: String, accion: (@Composable () -> Unit)?) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -116,11 +118,15 @@ private fun Encabezado(paso: Int, titulo: String, subtitulo: String) {
             .statusBarsPadding()
             .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp)
     ) {
-        Text(
-            "PASO $paso DE $TOTAL_PASOS",
-            style = MaterialTheme.typography.labelMedium,
-            color = AcentoEncabezado
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "PASO $paso DE $TOTAL_PASOS",
+                style = MaterialTheme.typography.labelMedium,
+                color = AcentoEncabezado,
+                modifier = Modifier.weight(1f)
+            )
+            accion?.invoke()
+        }
         Spacer(Modifier.height(6.dp))
         Text(titulo, style = MaterialTheme.typography.headlineSmall, color = Color.White)
         Spacer(Modifier.height(4.dp))
