@@ -7,7 +7,7 @@ Duoc tiene un panel de administración para manejar eventos y prospectos y ver r
 
 Proyecto de la asignatura **DSY1105 – Evaluación Parcial 4**.
 
-**Integrantes:** Jeremias Salinas · Valeria Bustos
+**Integrantes:** Jeremias Salinas · Valeria Bustos · Fernando Perez
 
 ---
 
